@@ -1,0 +1,13 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Standard development files
+*.log
+node_modules/
+.vscode/
+.idea/
+
+# Backup files
+*.bak
+*.tmp

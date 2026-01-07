@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Network Signal Runner</title>
+<style>
+body {
+  margin:0;
+  background:#0a0f1f;
+  font-family:Poppins, sans-serif;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+canvas {
+  border:2px solid white;
+  border-radius:12px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<script>
+const canvas=document.getElementById("c");
+const ctx=canvas.getContext("2d");
+canvas.width=854;
+canvas.height=480;
+
+let player={x:50,y:400,w:40,h:40};
+let server={x:760,y:400,w:60,h:60};
+let packet={x:400,y:420,w:20,h:20};
+let virus={x:600,y:420,w:30,h:30};
+let interference={x:520,y:380,w:50,h:10};
+
+let score=0;
+let lives=3;
+let timer=45;
+let level=1;
+
+function draw(){
+ctx.clearRect(0,0,854,480);
+ctx.fillStyle="#00d9ff"; ctx.fillRect(player.x,player.y,player.w,player.h);
+ctx.fillStyle="#00ff9d"; ctx.fillRect(server.x,server.y,server.w,server.h);
+ctx.fillStyle="#fff700"; ctx.fillRect(packet.x,packet.y,packet.w,packet.h);
+ctx.fillStyle="#ff004c"; ctx.fillRect(virus.x,virus.y,virus.w,virus.h);
+ctx.fillStyle="white"; ctx.fillRect(interference.x,interference.y,interference.w,interference.h);
+ctx.font="18px Poppins";
+ctx.fillText(`Score: ${score}`,20,30);
+ctx.fillText(`Lives: ${lives}`,20,60);
+ctx.fillText(`Time: ${timer}s`,20,90);
+ctx.fillText(`Level: ${level}`,20,120);
+}
+
+function hit(a,b){
+return a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
+}
+
+window.addEventListener("keydown",e=>{
+if(e.key==="ArrowRight") player.x+=20;
+if(e.key==="ArrowLeft") player.x-=20;
+if(e.key==="ArrowUp") player.y-=20;
+if(e.key==="ArrowDown") player.y+=20;
+});
+
+setInterval(()=>{
+timer--;
+if(hit(player,packet)){ score+=25; packet.x=Math.random()*600+150; }
+if(hit(player,virus)){ lives--; score-=15; virus.x=Math.random()*600+200; }
+if(hit(player,{x:interference.x,y:interference.y,w:interference.w,h:interference.h})){ score-=10; }
+if(hit(player,server)){
+score+=100;
+level++;
+timer=40 - level*3;
+packet.x=Math.random()*600+100;
+virus.x=Math.random()*600+300;
+}
+if(timer<=0 && lives>0){ lives--; timer=40 - level*3; }
+if(lives<=0){ alert("Game Over ❌ Final Score: "+score); window.location.reload(); }
+draw();
+},1000);
+
+draw();
+</script>
+
+</body>
+</html>
